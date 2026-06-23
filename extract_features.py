@@ -2,6 +2,7 @@ from pathlib import Path
 import cadquery as cq
 import pandas as pd
 
+from topology_extraction import get_topology_info
 
 results = []
 
@@ -13,15 +14,13 @@ for cad_file in models_dir.iterdir():
         continue
 
 
-    model=cq.importers.importStep(
-        "models/bucket.STEP"
-    )
+    model=cq.importers.importStep(str(cad_file))
 
     solid = model.val()
     bbox = model.val().BoundingBox()
 
     print(model)
-
+    print("\n--geometry--")
     print("Length:", bbox.xlen)
     print("Width:", bbox.ylen)
     print("height:", bbox.zlen)
@@ -33,9 +32,18 @@ for cad_file in models_dir.iterdir():
     print(f"Edges : {len(solid.Edges())}")
     print(f"Vertices : {len(solid.Vertices())}")
 
+    
+    
+    topology_data =  get_topology_info(solid)
+    print("\n--topology--")
 
+    for key, value in topology_data.items():
+        print(f"{key}: {value}")
+    
+    
+    
     results.append({
-        "filename": "bucket.STEP",
+        "filename": cad_file.name,
         "length": bbox.xlen,
         "width": bbox.ylen,
         "height": bbox.zlen,
@@ -51,3 +59,9 @@ df = pd.DataFrame(results)
 df.to_csv("results.csv", index=False)
 
 print("Saved results.csv")
+
+
+
+# .val and .boundingbox these are inbuilt methods of cadquery
+# val is a method for finding workplane
+# bounding box is for the smallest box which encloses the geometry.
