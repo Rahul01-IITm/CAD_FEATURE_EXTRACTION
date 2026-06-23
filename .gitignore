@@ -1,0 +1,16 @@
+# Virtual environment
+.venv/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# VS Code
+.vscode/
+
+# Generated output
+results.csv
+
+# Optional: don't upload CAD files
+# models/*.step
+# models/*.stp
